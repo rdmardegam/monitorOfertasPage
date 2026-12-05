@@ -455,7 +455,8 @@
     <span class="reserva__codigo" id="codReserva">…</span>
     <div class="reserva__pe" id="reservaPe">se o principal <b>esgotar</b> ou <b>não aplicar</b></div>
     <button class="reserva__btn" id="btnReserva" type="button"><span id="btnReservaTxt">Copiar reserva e ir</span> <span id="btnReservaFim">›</span></button></div>
-  <!-- 2º reserva (29/10): só com o cupom do ANÚNCIO (sem código), que deixa as 2 vagas pras reservas -->
+  <!-- 2º reserva (29/10): com o cupom do ANÚNCIO (sem código), que deixa as 2 vagas pras reservas;
+       e (05/12) o cupom de PAGAMENTO que sobrou depois do principal e da 1ª vaga -->
   <div class="reserva" id="reserva2">
     <div class="reserva__rot chip chip--res" id="reservaRot2">2º cupom reserva</div>
     <span class="reserva__codigo" id="codReserva2">…</span>
@@ -701,6 +702,17 @@ function lerLink(qs) {
   if (!dados.cupom && !anuncio && minimos.length) { minPrinc = minimos.shift(); dados.cupom = minPrinc.cupom; }
   if (!dados.reserva && minimos.length) { minRes = minimos.shift(); dados.reserva = minRes.cupom; }
   if (anuncio && !dados.reserva2 && minimos.length) { minRes2 = minimos.shift(); dados.reserva2 = minRes2.cupom; }
+  // 3ª VAGA (05/12, pedido do dono): fora do anúncio, o cupom de MEIO DE
+  // PAGAMENTO que sobrou (o bot só manda quando o preço com ele é o menor) ganha
+  // o 2º bloco de baixo — escondido como os outros, com o botão de copiar dele.
+  // Mínima que sobra continua fora (o bot a deixa à mostra na mensagem).
+  if (!anuncio && !dados.reserva2) {
+    for (var ip = 0; ip < minimos.length; ip++) {
+      if (minimos[ip] && minimos[ip].meio !== undefined) {
+        minRes2 = minimos.splice(ip, 1)[0]; dados.reserva2 = minRes2.cupom; break;
+      }
+    }
+  }
   function reais(cent) {
     var v = Math.round(cent), i = Math.floor(v / 100), d = v % 100;
     return 'R$ ' + String(i).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (d ? ',' + (d < 10 ? '0' : '') + d : '');
@@ -787,14 +799,15 @@ function lerLink(qs) {
     if (dados.reserva && !minRes) {
       document.getElementById('reservaPe').innerHTML = 'se o do anúncio <b>não aplicar</b>';
     }
-    if (dados.reserva2) {
-      document.getElementById('reserva2').style.display = 'block';
-      if (minRes2) {
-        document.getElementById('reserva2').classList.add('reserva--min');
-        document.getElementById('reservaRot2').textContent = ehPag(minRes2) ? 'Cupom de pagamento' : 'Cupom com compra mínima';
-        pintarCond(document.getElementById('reservaPe2'), minRes2, false);
-        document.getElementById('btnReservaTxt2').textContent = 'Copiar este e ir';
-      }
+  }
+  // 2º bloco de baixo: reserva/mínima do anúncio ou o cupom de pagamento (05/12).
+  if (dados.reserva2) {
+    document.getElementById('reserva2').style.display = 'block';
+    if (minRes2) {
+      document.getElementById('reserva2').classList.add('reserva--min');
+      document.getElementById('reservaRot2').textContent = ehPag(minRes2) ? 'Cupom de pagamento' : 'Cupom com compra mínima';
+      pintarCond(document.getElementById('reservaPe2'), minRes2, false);
+      document.getElementById('btnReservaTxt2').textContent = 'Copiar este e ir';
     }
   }
   if (minPrinc) {
@@ -975,7 +988,7 @@ function lerLink(qs) {
   }
 
   // Botão de cada vaga de baixo (reserva, mínima ou pagamento). A 2ª vaga
-  // (sufixo `2`) só existe com o cupom do ANÚNCIO (29/10).
+  // (sufixo `2`): com o cupom do ANÚNCIO (29/10) ou o cupom de pagamento (05/12).
   function ligarReserva(suf, codigo, minR) {
     var btnR = document.getElementById('btnReserva' + suf);
     var falhouR = false;
@@ -1009,7 +1022,7 @@ function lerLink(qs) {
     });
   }
   if (dados.reserva) ligarReserva('', dados.reserva, minRes);
-  if (anuncio && dados.reserva2) ligarReserva('2', dados.reserva2, minRes2);
+  if (dados.reserva2) ligarReserva('2', dados.reserva2, minRes2);
 
   var btn = document.getElementById('btn');
   var btnTxt = document.getElementById('btnTxt');
