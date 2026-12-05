@@ -239,6 +239,20 @@
   .reserva__btn:active { transform: scale(0.985); }
   .reserva__btn.ok { border-color: var(--green); color: var(--green); background: transparent; }
 
+  /* Cupom de MEIO DE PAGAMENTO (cartão/saldo/parcelado do Mercado Pago, 05/12,
+     pedido do dono): azul Mercado Pago — o mesmo #009EE3 da etiqueta do card —
+     pra diferenciar do cupom da loja (amarelo) no bater de olho. O botão verde
+     de baixo continua o único verde. */
+  .ticket--pag, .reserva--pag {
+    border-color: rgba(0, 158, 227, 0.9);
+  }
+  .ticket--pag .codigo, .reserva--pag .reserva__codigo { color: #4FC3F7; }
+  .ticket--pag .chip--princ { background: #009EE3; color: #fff; }
+  .reserva--pag .chip--res { color: #4FC3F7; border-color: #4FC3F7; }
+  .reserva--pag .reserva__btn { color: #4FC3F7; border-color: #4FC3F7; background: rgba(0, 158, 227, 0.10); }
+  .reserva--pag .reserva__btn.ok { border-color: var(--green); color: var(--green); background: transparent; }
+  .min-nota--pag { background: rgba(0, 158, 227, 0.10); border-color: rgba(0, 158, 227, 0.5); }
+
   /* cupom principal SÓ PRA ASSINANTE Meli+ (09/10, pedido do dono; o link traz
      a marca `m`): selo roxo no cupom e, com reserva, a faixa que manda quem não
      assina usar o reserva. */
@@ -431,7 +445,7 @@
   </div>
   <p class="sub" id="sub">Toque no botão verde: ele <b>copia o cupom</b> e já <b>abre o produto</b>.</p>
 
-  <div class="ticket" aria-label="Cupom">
+  <div class="ticket" id="ticket" aria-label="Cupom">
     <div class="ticket__rot" id="ticketRot">Seu cupom</div>
     <span class="codigo" id="codigo">…</span>
     <div class="ticket__cond" id="ticketCond"></div>
@@ -845,6 +859,14 @@ function lerLink(qs) {
       /saldo/i.test(MEIOS[minPrinc.meio] || '') ? 'Sem saldo? Use este' : 'Pagando de outro jeito? Use este';
     document.getElementById('reservaPe').innerHTML = 'vale pra <b>todo mundo</b>';
   }
+  // Cupom de MEIO DE PAGAMENTO em azul Mercado Pago (05/12, pedido do dono): a
+  // cor diferencia do cupom da loja (amarelo) — o mesmo azul da etiqueta do card.
+  if (ehPag(minPrinc)) {
+    document.getElementById('ticket').classList.add('ticket--pag');
+    document.getElementById('minNota').classList.add('min-nota--pag');
+  }
+  if (ehPag(minRes)) document.getElementById('reserva').classList.add('reserva--pag');
+  if (ehPag(minRes2)) document.getElementById('reserva2').classList.add('reserva--pag');
   // Principal só pra assinante Meli+ (09/10): o selo e, com reserva, a faixa
   // que manda quem não assina usar o reserva.
   if (dados.meli_mais) {
