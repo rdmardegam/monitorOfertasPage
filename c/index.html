@@ -393,7 +393,19 @@
   body.ap1 .ticket { margin-top: 10px; }
   body.ap1 .reserva { margin-top: 8px; }   /* o 2º cupom fica colado: o "+" está na emenda */
   body.ap6 .extra { padding: 8px 14px 10px; margin-top: 8px; }
-  body.ap6 .extra__pe1, body.ap6 .plus { display: none !important; }
+  body.ap6 .extra__pe1 { display: none !important; }
+  /* o "+" NUNCA sai (11/12, dono: "senti falta do + quando tinha combo"): fica
+     em cima da emenda e quase não ocupa altura — no aperto só encolhe. */
+  body.ap6 .plus { width: 26px; height: 26px; margin: -7px auto -12px; font-size: 18px; line-height: 20px; }
+  /* SIGA A LOJA (11/12, pedido do dono): o preço conta com o desconto que a
+     loja dá a quem a segue. Visual do combo ("+" na emenda), sem código. */
+  .extra--loja { cursor: default; }
+  .loja__txt {
+    display: block; margin: 4px 0 2px;
+    font: 800 clamp(20px, 6.4vw, 28px)/1.1 'Baloo 2', system-ui, sans-serif; letter-spacing: .05em;
+    color: var(--yellow); text-transform: uppercase;
+  }
+  body.ap8 .loja__txt { font-size: clamp(18px, 5.4vw, 22px); margin: 2px 0 0; }
   body.ap8 .codigo2 { font-size: clamp(20px, 6vw, 24px); }
   body.ap8 .extra__pe { display: none; }   /* o selo "Use também este" segue dizendo */
   body.ap1 .como { margin-top: 20px; }
@@ -477,6 +489,11 @@
   <div class="extra" id="extra"><span class="extra__chip">Use também este</span><br>
     <span class="codigo2" id="codigo2" role="button" tabindex="0" aria-label="Copiar o 2º cupom"><span id="codigo2Txt">…</span><span class="codigo2__acao" id="codigo2Acao">toque pra copiar</span></span>
     <span class="extra__pe"><span class="extra__pe1">cole no pagamento junto com o de cima:<br></span><b>os descontos dos 2 somam</b></span></div>
+  <!-- SIGA A LOJA (11/12): o desconto extra que a loja dá a quem a segue -->
+  <span class="plus" id="plus2" aria-hidden="true">+</span>
+  <div class="extra extra--loja" id="seguirLoja"><span class="extra__chip">🏪 Siga a loja</span><br>
+    <span class="loja__txt">+ desconto da loja</span>
+    <span class="extra__pe"><span class="extra__pe1">pra quem segue a loja no anúncio:<br></span><b>soma com o cupom de cima</b></span></div>
   <div class="min-nota" id="minNota"></div>
   <div class="nota-meli" id="notaMeli">Não é assinante <b>Meli+</b>? O cupom de cima não vale pra você — <b>use o reserva abaixo 👇</b></div>
 
@@ -620,6 +637,10 @@ function lerLink(qs) {
   if (p[0] === 'h') { oculto = true; p.shift(); }
   var meliMais = false;
   if (p[0] === 'm') { meliMais = true; p.shift(); }
+  // Siga a loja (11/12): `-l` depois do `h`/`m` — o preço conta com o desconto
+  // que a loja dá a quem a segue. Link sem o `l` é lido exatamente como antes.
+  var seguirLoja = false;
+  if (p[0] === 'l') { seguirLoja = true; p.shift(); }
   // Principal do ANÚNCIO, sem código e já aplicado no produto (29/10):
   // `-a[-p<%>|-v<R$>]` no lugar dos códigos; as reservas em `-r-<R1>[-r-<R2>]`.
   var anuncio = null;
@@ -678,6 +699,7 @@ function lerLink(qs) {
     ra.anuncio = anuncio;
     if (oculto) ra.oculto = true;
     if (meliMais) ra.meli_mais = true;
+    if (seguirLoja) ra.seguir_loja = true;
     if (marca) ra.marca = marca;
     var res = [];
     reservasTxt.forEach(function (x) { var c = cod(x); if (c && res.indexOf(c) < 0) res.push(c); });
@@ -692,6 +714,7 @@ function lerLink(qs) {
     if (!mins.length) return null;
     var r0 = item ? { item: item } : { meli: meli };
     if (oculto) r0.oculto = true;
+    if (seguirLoja) r0.seguir_loja = true;
     if (marca) r0.marca = marca;
     r0.minimos = mins;
     // Cupom do SALDO na frente (20/11): o de sempre vem como reserva ("Sem
@@ -707,6 +730,7 @@ function lerLink(qs) {
   var r = item ? { item: item, cupom: c1 } : { meli: meli, cupom: c1 };
   if (oculto) r.oculto = true;
   if (meliMais) r.meli_mais = true;
+  if (seguirLoja) r.seguir_loja = true;
   if (marca) r.marca = marca;
   if (p.length === 2) {
     var c2 = cod(p[1]);
@@ -829,6 +853,16 @@ function lerLink(qs) {
     // com 2 cupons o passo 2 fala dos 2 (21/10) — um 3º passo deixaria o
     // "Como usar" mais alto, e ele sai antes quando não cabe
     document.getElementById('passo2').innerHTML = '<b>No pagamento</b><br>cole os 2 em “Inserir código”';
+  }
+  // SIGA A LOJA (11/12): a caixa do combo com o "+", sem código pra copiar.
+  if (dados.seguir_loja) {
+    document.getElementById('plus2').style.display = 'block';
+    document.getElementById('seguirLoja').style.display = 'block';
+    if (!anuncio) {
+      document.getElementById('passo2').innerHTML = dados.cupom2
+        ? '<b>Siga a loja</b> e no pagamento<br>cole os 2 em “Inserir código”'
+        : '<b>Siga a loja</b><br>e no pagamento cole o cupom';
+    }
   }
   if (dados.reserva) {
     document.getElementById('reserva').style.display = 'block';
