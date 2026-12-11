@@ -351,6 +351,27 @@
 
   .erro { display: none; }
 
+  /* MAIS CUPONS (11/12, pedido do dono): do 3º cupom em diante, uma linha por
+     cupom — código escondido, condição e o toque que copia e abre o produto. */
+  .outros { display: none; width: 100%; margin-top: 12px; text-align: left; }
+  .outros__rot {
+    font-size: 12px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: #C3CFDD;
+    margin: 0 0 6px 4px;
+  }
+  .outro {
+    width: 100%; display: none; align-items: center; gap: 10px; margin-top: 6px; padding: 9px 12px;
+    background: var(--navy-2); color: #C3CFDD; text-align: left; cursor: pointer;
+    border: 1.5px dashed rgba(255, 204, 0, 0.45); border-radius: 12px;
+    font: 600 13.5px/1.3 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-tap-highlight-color: transparent;
+  }
+  .outro__cod { flex-shrink: 0; font: 800 19px/1.1 'Baloo 2', system-ui, sans-serif; letter-spacing: .06em; color: var(--yellow); }
+  .outro__cond { flex: 1; min-width: 0; }
+  .outro__acao { flex-shrink: 0; color: var(--yellow); font-weight: 800; font-size: 12.5px; text-transform: uppercase; }
+  .outro--pag { border-color: rgba(79, 195, 247, 0.55); }
+  .outro--pag .outro__cod, .outro--pag .outro__acao { color: #4FC3F7; }
+  .outro.ok .outro__acao { color: var(--green); }
+  body.ap6 .outro { padding: 7px 10px; margin-top: 5px; }
+
   /* tela BAIXA (celular pequeno, ou barra do navegador grande): o que não é
      o cupom encolhe, pra o cupom aparecer inteiro acima do botão */
   @media (max-height: 680px) {
@@ -476,6 +497,13 @@
     <span class="reserva__codigo" id="codReserva2">…</span>
     <div class="reserva__pe" id="reservaPe2">se o de cima <b>não aplicar</b></div>
     <button class="reserva__btn" id="btnReserva2" type="button"><span id="btnReservaTxt2">Copiar reserva e ir</span> <span id="btnReservaFim2">›</span></button></div>
+  <!-- MAIS CUPONS (11/12): do 3º cupom em diante (o link leva no máximo 4 `-q-`) -->
+  <div class="outros" id="outros"><div class="outros__rot">Mais cupons</div>
+    <button class="outro" id="outro0" type="button"><span class="outro__cod" id="outroCod0">…</span><span class="outro__cond" id="outroCond0"></span><span class="outro__acao" id="outroAcao0">Copiar e ir ›</span></button>
+    <button class="outro" id="outro1" type="button"><span class="outro__cod" id="outroCod1">…</span><span class="outro__cond" id="outroCond1"></span><span class="outro__acao" id="outroAcao1">Copiar e ir ›</span></button>
+    <button class="outro" id="outro2" type="button"><span class="outro__cod" id="outroCod2">…</span><span class="outro__cond" id="outroCond2"></span><span class="outro__acao" id="outroAcao2">Copiar e ir ›</span></button>
+    <button class="outro" id="outro3" type="button"><span class="outro__cod" id="outroCod3">…</span><span class="outro__cond" id="outroCond3"></span><span class="outro__acao" id="outroAcao3">Copiar e ir ›</span></button>
+  </div>
 
   <section class="como" id="como">
     <span class="como__chip">Como usar?</span>
@@ -719,7 +747,7 @@ function lerLink(qs) {
   // 3ª VAGA (05/12, pedido do dono): fora do anúncio, o cupom de MEIO DE
   // PAGAMENTO que sobrou (o bot só manda quando o preço com ele é o menor) ganha
   // o 2º bloco de baixo — escondido como os outros, com o botão de copiar dele.
-  // Mínima que sobra continua fora (o bot a deixa à mostra na mensagem).
+  // Mínima que sobrava ficava fora até 11/12: agora vai pra "Mais cupons".
   if (!anuncio && !dados.reserva2) {
     for (var ip = 0; ip < minimos.length; ip++) {
       if (minimos[ip] && minimos[ip].meio !== undefined) {
@@ -727,6 +755,9 @@ function lerLink(qs) {
       }
     }
   }
+  // MAIS CUPONS (11/12, pedido do dono: "não expor os cupons"): do 3º cupom em
+  // diante, cada mínima ou pagamento que sobrou das vagas vira uma linha.
+  var outros = minimos.splice(0, 4);
   function reais(cent) {
     var v = Math.round(cent), i = Math.floor(v / 100), d = v % 100;
     return 'R$ ' + String(i).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (d ? ',' + (d < 10 ? '0' : '') + d : '');
@@ -775,6 +806,7 @@ function lerLink(qs) {
     if (dados.cupom2) document.getElementById('codigo2Txt').textContent = dados.cupom2;
     if (dados.reserva) document.getElementById('codReserva').textContent = mostrar(dados.reserva);
     if (dados.reserva2) document.getElementById('codReserva2').textContent = mostrar(dados.reserva2);
+    for (var io = 0; io < outros.length; io++) document.getElementById('outroCod' + io).textContent = mostrar(outros[io].cupom);
   }
   var PE_ANUNCIO = 'sem código: se o ML pedir, toque em “Ativar” no produto';
   // Principal e reserva só aparecem inteiros depois do toque num botão de ir.
@@ -1045,6 +1077,48 @@ function lerLink(qs) {
   }
   if (dados.reserva) ligarReserva('', dados.reserva, minRes);
   if (dados.reserva2) ligarReserva('2', dados.reserva2, minRes2);
+
+  // MAIS CUPONS (11/12): condição escrita, cor do pagamento e o toque que copia
+  // o cupom da linha e abre o produto (mesmos eventos das mínimas/pagamentos).
+  function ligarOutro(i, m) {
+    var b = document.getElementById('outro' + i), acao = document.getElementById('outroAcao' + i);
+    var cond = condMin(m);
+    if (cond === 'Cupom') cond = 'se os de cima não aplicarem';
+    if (ehPag(m) && m.sem_outro) cond += ' · use sem outro cupom';
+    document.getElementById('outroCond' + i).textContent = cond;
+    if (ehPag(m)) b.classList.add('outro--pag');
+    b.style.display = 'flex';
+    var falhouO = false;
+    b.addEventListener('click', function () {
+      revelar();
+      document.getElementById('dica').style.display = 'none';
+      if (falhouO) { ga(evExtra(m, 'foi_sem_copiar'), m.cupom); ir(); return; }
+      function deuCertoO() {
+        ga(evExtra(m, 'copiou'), m.cupom);
+        b.classList.add('ok');
+        acao.textContent = '✓ copiado';
+        setTimeout(ir, 700);
+      }
+      function naoDeuO() {
+        if (copiarAntigo(m.cupom)) { deuCertoO(); return; }
+        falhouO = true;
+        ga(evExtra(m, 'copia_falhou'), m.cupom);
+        aviso.innerHTML = '<b>Não deu pra copiar sozinho.</b> Anote o cupom <b>' + m.cupom +
+          '</b> e toque nele de novo pra ir ao produto.';
+        aviso.style.display = 'block';
+        caber();
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(m.cupom).then(deuCertoO, naoDeuO);
+        } else {
+          naoDeuO();
+        }
+      } catch (e) { naoDeuO(); }
+    });
+  }
+  outros.forEach(function (m, i) { ligarOutro(i, m); });
+  if (outros.length) { document.getElementById('outros').style.display = 'block'; caber(); }
 
   var btn = document.getElementById('btn');
   var btnTxt = document.getElementById('btnTxt');
