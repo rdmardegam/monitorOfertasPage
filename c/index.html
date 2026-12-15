@@ -283,6 +283,14 @@
     background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 12px;
   }
   .nota-resg b { color: #fff; }
+  /* preço com SALDO do Mercado Pago (15/12, pedido do dono; o link traz a marca
+     `d`): aviso no azul do Mercado Pago, sem preço (a mensagem já mostra). */
+  .nota-saldo {
+    display: none; width: 100%; margin-top: 10px; padding: 9px 13px; text-align: left;
+    background: rgba(0, 158, 227, 0.10); border: 1px solid rgba(0, 158, 227, 0.5);
+    border-radius: 14px; font-size: 14px; line-height: 1.38; color: #C3CFDD;
+  }
+  .nota-saldo b { color: var(--white); }
 
   /* ── como usar (abaixo da dobra; o botão não depende dele) ────────────── */
   .como {
@@ -428,13 +436,13 @@
   body.ap3 .passos3 li { font-size: 13.5px; }
   body.ap4 .robo { width: clamp(56px, 9vh, 66px); }
   body.ap4 h1 { font-size: clamp(20px, 5.8vw, 24px); }
-  body.ap5 .carrinho__mais, body.ap5 .min-nota__mais, body.ap5 #extra .extra__pe1 { display: none; }
+  body.ap5 .carrinho__mais, body.ap5 .min-nota__mais, body.ap5 .nota-saldo__mais, body.ap5 #extra .extra__pe1 { display: none; }
   body.ap5 #seguirLoja .extra__pe1 { display: inline !important; }   /* "siga a loja NO ANÚNCIO" é a instrução: fica */
   body.ap5 .ticket, body.ap5 .reserva, body.ap5 .extra { padding: 8px 14px 10px; margin-top: 8px; }
   body.ap5 .codigo { font-size: clamp(22px, 7vw, 30px); }
   body.ap5 .plus { width: 26px; height: 26px; margin: -7px auto -12px; font-size: 18px; line-height: 20px; }
   body.ap5 .outro { padding: 7px 10px; margin-top: 5px; }
-  body.ap5 .min-nota, body.ap5 .nota-meli, body.ap5 .nota-resg { padding: 7px 12px; margin-top: 8px; }
+  body.ap5 .min-nota, body.ap5 .nota-meli, body.ap5 .nota-resg, body.ap5 .nota-saldo { padding: 7px 12px; margin-top: 8px; }
   body.ap6 .loja__txt { font-size: clamp(18px, 5.4vw, 22px); margin: 2px 0 0; }
   body.ap6 .codigo2, body.ap6 .reserva__codigo { font-size: clamp(20px, 6vw, 24px); }
   body.ap6 .reserva__btn { min-height: 42px; margin-top: 6px; }
@@ -453,7 +461,7 @@
     #ok { max-width: 780px; flex-direction: row; flex-wrap: wrap; justify-content: center;
           align-items: flex-start; gap: 10px; padding-top: 8px; }
     #ok .topo, #ok .heroi, #ok .sub, #ok .como, #ok footer, #ok .plus { display: none !important; }
-    #ok .ticket, #ok .carrinho, #ok .nota-meli, #ok .nota-resg, #ok .extra, #ok .reserva, #ok .min-nota {
+    #ok .ticket, #ok .carrinho, #ok .nota-meli, #ok .nota-resg, #ok .nota-saldo, #ok .extra, #ok .reserva, #ok .min-nota {
       width: calc(50% - 5px); margin-top: 0; }
     #ok .nota-meli, #ok .nota-resg { display: none !important; }   /* o selo da reserva já diz */
     .dica, .barra__nota { display: none; }
@@ -541,6 +549,7 @@
     <button class="outro" id="outro3" type="button"><span class="outro__cod" id="outroCod3">…</span><span class="outro__cond" id="outroCond3"></span><span class="outro__acao" id="outroAcao3">Copiar e ir ›</span></button>
   </div>
 
+  <div class="nota-saldo" id="notaSaldo"><b>💳 Pague com Saldo no Mercado Pago</b>: sai mais barato.<span class="nota-saldo__mais"> Sem saldo? Coloque via Pix no app do Mercado Pago.</span></div>
   <section class="como" id="como">
     <span class="como__chip">Como usar?</span>
     <ol class="passos3">
@@ -658,6 +667,10 @@ function lerLink(qs) {
   // vale pra quem resgatou no app na véspera. Link sem o `o` é lido como antes.
   var resgate = false;
   if (p[0] === 'o') { resgate = true; p.shift(); }
+  // Preço com SALDO do Mercado Pago (15/12): `-d` depois do `h`/`m`/`l`/`o`.
+  // Link sem o `d` é lido exatamente como antes.
+  var saldoDesc = false;
+  if (p[0] === 'd') { saldoDesc = true; p.shift(); }
   // Principal do ANÚNCIO, sem código e já aplicado no produto (29/10):
   // `-a[-p<%>|-v<R$>]` no lugar dos códigos; as reservas em `-r-<R1>[-r-<R2>]`.
   var anuncio = null;
@@ -717,6 +730,7 @@ function lerLink(qs) {
     if (oculto) ra.oculto = true;
     if (meliMais) ra.meli_mais = true;
     if (seguirLoja) ra.seguir_loja = true;
+    if (saldoDesc) ra.saldo_desc = true;
     if (marca) ra.marca = marca;
     var res = [];
     reservasTxt.forEach(function (x) { var c = cod(x); if (c && res.indexOf(c) < 0) res.push(c); });
@@ -732,6 +746,7 @@ function lerLink(qs) {
     var r0 = item ? { item: item } : { meli: meli };
     if (oculto) r0.oculto = true;
     if (seguirLoja) r0.seguir_loja = true;
+    if (saldoDesc) r0.saldo_desc = true;
     if (marca) r0.marca = marca;
     r0.minimos = mins;
     // Cupom do SALDO na frente (20/11): o de sempre vem como reserva ("Sem
@@ -748,6 +763,7 @@ function lerLink(qs) {
   if (oculto) r.oculto = true;
   if (meliMais) r.meli_mais = true;
   if (resgate) r.resgate = true;
+  if (saldoDesc) r.saldo_desc = true;
   if (seguirLoja) r.seguir_loja = true;
   if (marca) r.marca = marca;
   if (p.length === 2) {
@@ -974,6 +990,9 @@ function lerLink(qs) {
       document.getElementById('reservaPe').innerHTML = 'vale pra <b>todo mundo</b>';
     }
   }
+  // Preço com SALDO do Mercado Pago (15/12, pedido do dono): o preço da mensagem
+  // é pagando com saldo; a página avisa, sem preço. Vale em todo formato de link.
+  if (dados.saldo_desc) document.getElementById('notaSaldo').style.display = 'block';
   // Mais de 1 cupom (combo ou reserva): o botão diz QUAL copia (08/10).
   if ((dados.cupom2 || dados.reserva) && !minPrinc && !anuncio) {
     var tRot = document.getElementById('ticketRot');
