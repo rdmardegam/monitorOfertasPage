@@ -269,6 +269,20 @@
     border-radius: 12px;
   }
   .nota-meli b { color: #fff; }
+  /* cupom principal SÓ PRA QUEM RESGATOU ONTEM no app (14/12, pedido do dono; o
+     link traz a marca `o`): selo claro no cupom (o amarelo é só do cupom) e, com
+     reserva, a faixa que manda quem não resgatou usar o reserva. */
+  .resg {
+    display: none; margin: 6px auto 0; width: fit-content;
+    padding: 4px 11px 3px; border-radius: 999px; background: #E8EEF6; color: #0A1424;
+    font: 800 12.5px/1.2 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: .3px;
+  }
+  .nota-resg {
+    display: none; width: 100%; margin-top: 10px; padding: 9px 12px;
+    text-align: left; font-size: 14px; line-height: 1.38; color: #DCE5EF;
+    background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 12px;
+  }
+  .nota-resg b { color: #fff; }
 
   /* ── como usar (abaixo da dobra; o botão não depende dele) ────────────── */
   .como {
@@ -420,7 +434,7 @@
   body.ap5 .codigo { font-size: clamp(22px, 7vw, 30px); }
   body.ap5 .plus { width: 26px; height: 26px; margin: -7px auto -12px; font-size: 18px; line-height: 20px; }
   body.ap5 .outro { padding: 7px 10px; margin-top: 5px; }
-  body.ap5 .min-nota, body.ap5 .nota-meli { padding: 7px 12px; margin-top: 8px; }
+  body.ap5 .min-nota, body.ap5 .nota-meli, body.ap5 .nota-resg { padding: 7px 12px; margin-top: 8px; }
   body.ap6 .loja__txt { font-size: clamp(18px, 5.4vw, 22px); margin: 2px 0 0; }
   body.ap6 .codigo2, body.ap6 .reserva__codigo { font-size: clamp(20px, 6vw, 24px); }
   body.ap6 .reserva__btn { min-height: 42px; margin-top: 6px; }
@@ -439,9 +453,9 @@
     #ok { max-width: 780px; flex-direction: row; flex-wrap: wrap; justify-content: center;
           align-items: flex-start; gap: 10px; padding-top: 8px; }
     #ok .topo, #ok .heroi, #ok .sub, #ok .como, #ok footer, #ok .plus { display: none !important; }
-    #ok .ticket, #ok .carrinho, #ok .nota-meli, #ok .extra, #ok .reserva, #ok .min-nota {
+    #ok .ticket, #ok .carrinho, #ok .nota-meli, #ok .nota-resg, #ok .extra, #ok .reserva, #ok .min-nota {
       width: calc(50% - 5px); margin-top: 0; }
-    #ok .nota-meli { display: none !important; }   /* o selo da reserva já diz */
+    #ok .nota-meli, #ok .nota-resg { display: none !important; }   /* o selo da reserva já diz */
     .dica, .barra__nota { display: none; }
     .cta { min-height: 52px; padding: 8px 16px; }
   }
@@ -491,6 +505,7 @@
     <div class="ticket__cond" id="ticketCond"></div>
     <div class="ticket__pe" id="ticketPe">pra colar no pagamento</div>
     <div class="meli" id="meliSelo">⭐ Só assinante Meli+</div>
+    <div class="resg" id="resgSelo">🎟️ Só quem resgatou ontem</div>
   </div>
   <span class="plus" id="plus" aria-hidden="true">+</span>
   <div class="extra" id="extra"><span class="extra__chip">Use também este</span><br>
@@ -502,6 +517,7 @@
     <span class="loja__txt">+ desconto da loja</span>
     <span class="extra__pe"><span class="extra__pe1">pra quem segue a loja no anúncio:<br></span><b>soma com o cupom de cima</b></span></div>
   <div class="min-nota" id="minNota"></div>
+  <div class="nota-resg" id="notaResg">Não resgatou ontem? O cupom de cima não vale pra você — <b>use o reserva abaixo 👇</b></div>
   <div class="nota-meli" id="notaMeli">Não é assinante <b>Meli+</b>? O cupom de cima não vale pra você — <b>use o reserva abaixo 👇</b></div>
 
 
@@ -638,6 +654,10 @@ function lerLink(qs) {
   // que a loja dá a quem a segue. Link sem o `l` é lido exatamente como antes.
   var seguirLoja = false;
   if (p[0] === 'l') { seguirLoja = true; p.shift(); }
+  // Só quem resgatou ontem (14/12): `-o` depois do `h`/`m`/`l` — o principal só
+  // vale pra quem resgatou no app na véspera. Link sem o `o` é lido como antes.
+  var resgate = false;
+  if (p[0] === 'o') { resgate = true; p.shift(); }
   // Principal do ANÚNCIO, sem código e já aplicado no produto (29/10):
   // `-a[-p<%>|-v<R$>]` no lugar dos códigos; as reservas em `-r-<R1>[-r-<R2>]`.
   var anuncio = null;
@@ -727,6 +747,7 @@ function lerLink(qs) {
   var r = item ? { item: item, cupom: c1 } : { meli: meli, cupom: c1 };
   if (oculto) r.oculto = true;
   if (meliMais) r.meli_mais = true;
+  if (resgate) r.resgate = true;
   if (seguirLoja) r.seguir_loja = true;
   if (marca) r.marca = marca;
   if (p.length === 2) {
@@ -938,6 +959,18 @@ function lerLink(qs) {
       var rotR = document.getElementById('reservaRot');
       rotR.textContent = 'Sem Meli+? Use este';
       rotR.classList.add('reserva__rot--meli');
+      document.getElementById('reservaPe').innerHTML = 'vale pra <b>todo mundo</b>';
+    }
+  }
+  // Só quem resgatou ontem (14/12): selo no cupom; com reserva de verdade (não a
+  // mínima) e fora do Meli+ (que já tem a faixa dele), a faixa e o rótulo.
+  if (dados.resgate) {
+    document.getElementById('resgSelo').style.display = 'block';
+    if (dados.reserva && !minRes && !dados.meli_mais) {
+      document.getElementById('notaResg').style.display = 'block';
+      var rotG = document.getElementById('reservaRot');
+      rotG.textContent = 'Não resgatou? Use este';
+      rotG.classList.add('reserva__rot--meli');
       document.getElementById('reservaPe').innerHTML = 'vale pra <b>todo mundo</b>';
     }
   }
@@ -1204,7 +1237,7 @@ function lerLink(qs) {
   // VOLTA DO ML (14/12, pedido do dono). Ao tocar num botão, a página anota (só
   // nesta aba, 3 h) qual cupom a pessoa levou. Quando ela VOLTA (botão voltar,
   // ou volta pro navegador depois do app do ML), mostra os códigos abertos e o
-  // verde vira "Copiar de novo e ir". Se levou o PRINCIPAL e há reserva de
+  // verde vira "Copiar de novo". Se levou o PRINCIPAL e há reserva de
   // verdade, aparece só o aviso do reserva — sem supor o motivo: pode ter
   // esgotado, não aplicado ou já ter sido usado. Reabrir o link ou recarregar =
   // página normal. Conta `cupom_voltou`.
@@ -1218,7 +1251,7 @@ function lerLink(qs) {
       return x && Date.now() - x.t < 3 * 3600e3 ? x : null;
     } catch (e) { return null; }
   }
-  var voltaLigada = false;
+  var voltaLigada = false, subInicial = btnSub.textContent;
   function modoVolta(x) {
     if (voltaLigada || !x) return;
     voltaLigada = true;
@@ -1226,15 +1259,18 @@ function lerLink(qs) {
     // só o RESERVA de verdade é apontado; cupom de compra mínima não é plano B
     if (x.q === 'principal' && dados.reserva && !minRes) {
       var v = document.getElementById('volta');
-      v.innerHTML = 'Se o ' + (anuncio ? 'cupom do anúncio' : 'cupom principal') +
-        ' <b>esgotou</b>, <b>não aplicou</b> ou <b>você já usou</b>, use o <b>cupom reserva</b> 👇';
+      // "de cima"/"de baixo" (14/12): no Meli+, saldo e cartão os blocos têm
+      // outros nomes ("Sem Meli+? Use este", "Cupom de pagamento"…).
+      v.innerHTML = 'Se o de cima <b>esgotou</b>, <b>não aplicou</b> ou <b>você já usou</b>, use o <b>de baixo 👇</b>';
       v.style.display = 'block';
       document.body.classList.add('volta-on');
       document.getElementById('reserva').classList.add('destaque');
     }
     btn.classList.remove('ok');
-    btnTxt.textContent = anuncio ? 'Ir pro produto' : 'Copiar de novo e ir';
-    btnSub.textContent = anuncio ? 'o cupom do anúncio está lá' : (dados.reserva ? 'cupom principal' : 'e ir pro produto');
+    btnTxt.textContent = anuncio ? 'Ir pro produto' : 'Copiar de novo';
+    // o subtítulo de quando a página abriu ("e ir pro produto"…): nunca um nome
+    // que a tela não mostra (no saldo/cartão o de cima é "Cupom de pagamento")
+    btnSub.textContent = anuncio ? 'o cupom do anúncio está lá' : subInicial;
     ga('cupom_voltou');
     caber();
   }
