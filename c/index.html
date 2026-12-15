@@ -389,14 +389,6 @@
      O script mede a altura útil do aparelho e liga o MENOR nível que deixa
      tudo acima do botão fixo. Ordem = o que menos faz falta sai primeiro; o
      cupom e o botão nunca saem. */
-  body.ap1 footer { display: none; }
-  body.ap1 .ticket { margin-top: 10px; }
-  body.ap1 .reserva { margin-top: 8px; }   /* o 2º cupom fica colado: o "+" está na emenda */
-  body.ap6 .extra { padding: 8px 14px 10px; margin-top: 8px; }
-  body.ap6 .extra__pe1 { display: none !important; }
-  /* o "+" NUNCA sai (11/12, dono: "senti falta do + quando tinha combo"): fica
-     em cima da emenda e quase não ocupa altura — no aperto só encolhe. */
-  body.ap6 .plus { width: 26px; height: 26px; margin: -7px auto -12px; font-size: 18px; line-height: 20px; }
   /* SIGA A LOJA (11/12, pedido do dono): o preço conta com o desconto que a
      loja dá a quem a segue. Visual do combo ("+" na emenda), sem código. */
   .extra--loja { cursor: default; }
@@ -405,47 +397,42 @@
     font: 800 clamp(20px, 6.4vw, 28px)/1.1 'Baloo 2', system-ui, sans-serif; letter-spacing: .05em;
     color: var(--yellow); text-transform: uppercase;
   }
-  body.ap8 .loja__txt { font-size: clamp(18px, 5.4vw, 22px); margin: 2px 0 0; }
-  body.ap8 .codigo2 { font-size: clamp(20px, 6vw, 24px); }
-  body.ap8 .extra__pe { display: none; }   /* o selo "Use também este" segue dizendo */
+  /* ENCAIXE (14/12, pedido do dono): o robô FICA sempre — só diminui (92 → 66 →
+     54 px). A explicação de cada cupom ("se o principal não aplicar", "Não é
+     assinante Meli+?", "siga a loja no anúncio") e os passos também ficam. Se
+     mesmo assim não couber, a página rola — o botão segue fixo. */
+  body.ap1 footer { display: none; }
+  body.ap1 .ticket { margin-top: 10px; }
+  body.ap1 .reserva { margin-top: 8px; }   /* o 2º cupom fica colado: o "+" está na emenda */
   body.ap1 .como { margin-top: 20px; }
-  body.ap2 .sub { display: none; }
-  body.ap2 .robo { width: clamp(78px, 13vh, 104px); }
-  body.ap2 h1 { font-size: clamp(23px, 6.6vw, 28px); }
-  body.ap3 .como { padding: 16px 10px 10px; }
-  body.ap3 .passo { gap: 3px; }
-  body.ap3 .passo .n { width: 22px; height: 22px; font-size: 12px; line-height: 22px; }
-  body.ap3 .passo p { font-size: 13px; }
-  body.ap4 .como { display: none; }
-  /* último recurso: o aviso do carrinho fica só com a frase em negrito */
-  body.ap5 .carrinho__mais { display: none; }
-  body.ap5 .min-nota__mais { display: none; }
-  body.ap6 .min-nota { padding: 7px 12px; margin-top: 8px; }
-  /* no aperto extremo a condição continua NO cupom ("compra mín. R$ X") */
-  body.ap8 .min-nota { display: none !important; }
-  body.ap5 .carrinho { padding: 8px 12px; }
-  /* 09/10 (pedido do dono: "se adeque a todos os dispositivos"): com reserva a
-     página ficou maior e os 5 níveis não bastavam em celular baixo (320×568,
-     360×740, 375×667) nem no desktop 1280×720. Três níveis a mais, na mesma
-     lógica — o que menos faz falta sai primeiro; cupom e botão nunca saem. */
-  /* o selo da reserva já diz "sem Meli+". `!important`: o script mostra a faixa
-     com `display:block` inline, que ganharia do nível. */
-  body.ap6 .nota-meli { display: none !important; }
-  body.ap6 .reserva__pe, body.ap6 .topo { display: none; }
-  body.ap6 .reserva--min .reserva__pe { display: block; }
-  body.ap6 .heroi { margin-top: 0; }
-  body.ap6 .robo { width: clamp(58px, 9vh, 74px); }
-  body.ap6 h1 { font-size: clamp(20px, 5.6vw, 24px); }
-  body.ap6 .ticket { padding: 8px 14px 10px; margin-top: 8px; }
-  body.ap6 .codigo { font-size: clamp(22px, 7vw, 30px); }
-  body.ap6 .reserva { padding: 8px 14px 10px; margin-top: 8px; }
+  body.ap2 .sub, body.ap2 .topo { display: none; }
+  body.ap2 .heroi { margin-top: 0; }
+  body.ap2 .robo { width: clamp(70px, 11vh, 92px); }
+  body.ap2 h1 { font-size: clamp(22px, 6.4vw, 27px); }
+  body.ap3 .como { padding: 16px 12px 10px; margin-top: 16px; }
+  body.ap3 .passos3 { gap: 5px; }
+  body.ap3 .passos3 li { font-size: 13.5px; }
+  body.ap4 .robo { width: clamp(56px, 9vh, 66px); }
+  body.ap4 h1 { font-size: clamp(20px, 5.8vw, 24px); }
+  body.ap5 .carrinho__mais, body.ap5 .min-nota__mais, body.ap5 #extra .extra__pe1 { display: none; }
+  body.ap5 #seguirLoja .extra__pe1 { display: inline !important; }   /* "siga a loja NO ANÚNCIO" é a instrução: fica */
+  body.ap5 .ticket, body.ap5 .reserva, body.ap5 .extra { padding: 8px 14px 10px; margin-top: 8px; }
+  body.ap5 .codigo { font-size: clamp(22px, 7vw, 30px); }
+  body.ap5 .plus { width: 26px; height: 26px; margin: -7px auto -12px; font-size: 18px; line-height: 20px; }
+  body.ap5 .outro { padding: 7px 10px; margin-top: 5px; }
+  body.ap5 .min-nota, body.ap5 .nota-meli { padding: 7px 12px; margin-top: 8px; }
+  body.ap6 .loja__txt { font-size: clamp(18px, 5.4vw, 22px); margin: 2px 0 0; }
+  body.ap6 .codigo2, body.ap6 .reserva__codigo { font-size: clamp(20px, 6vw, 24px); }
+  body.ap6 .reserva__btn { min-height: 42px; margin-top: 6px; }
+  body.ap6 .como { padding: 12px 12px 8px; }
+  body.ap6 .passos3 li { font-size: 13px; line-height: 1.32; }
   body.ap7 .dica, body.ap7 .barra__nota { display: none; }   /* a própria barra encolhe */
   body.ap7 .barra { padding-top: 12px; }
   body.ap7 .cta { min-height: 52px; padding: 8px 16px; }
   body.ap7 .cta__txt small { margin-top: 1px; }
-  body.ap8 .heroi { display: none; }
-  body.ap8 .reserva__btn { min-height: 40px; margin-top: 6px; }
-  body.ap8 .reserva__codigo { font-size: clamp(20px, 6vw, 24px); }
+  body.ap8 .como__chip { display: none; }
+  body.ap8 .passos3 { gap: 3px; }
+  body.ap8 .robo { width: 54px; }
   /* celular DEITADO (altura ≤ 460 px e mais largo que alto): duas colunas, sem
      o topo, o robô e o "Como usar" — o cupom e o botão ficam à vista. */
   @media (max-height: 460px) and (min-aspect-ratio: 13/10) {
@@ -458,6 +445,25 @@
     .dica, .barra__nota { display: none; }
     .cta { min-height: 52px; padding: 8px 16px; }
   }
+
+  /* ── 3 passos e a volta do ML (14/12, pedido do dono) ─────────────────── */
+  .passos3 { list-style: none; counter-reset: passo; display: grid; gap: 8px; text-align: left; }
+  .passos3 li { counter-increment: passo; display: flex; gap: 10px; align-items: flex-start;
+                font-size: 14px; line-height: 1.38; color: #C3CFDD; }
+  .passos3 li::before { content: counter(passo); flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%;
+                        background: rgba(255, 255, 255, 0.10); color: var(--white); text-align: center;
+                        font: 800 13px/24px 'Plus Jakarta Sans', system-ui, sans-serif; }
+  .passos3 li b { color: var(--white); }
+  .passos3 li[hidden] { display: none; }
+  /* aviso da volta: só o do reserva (não supõe o motivo da volta) */
+  .volta { display: none; width: 100%; margin-top: 8px; padding: 10px 14px; text-align: left;
+           background: rgba(255, 255, 255, 0.07); border: 1.5px solid rgba(255, 255, 255, 0.35);
+           border-radius: 14px; font-size: 15px; line-height: 1.4; color: #DCE5EF; }
+  .volta b { color: #fff; }
+  body.volta-on .sub, body.volta-on .dica { display: none !important; }   /* o robô fica */
+  .reserva.destaque { border-color: var(--yellow); border-style: solid; box-shadow: 0 0 0 4px rgba(255, 204, 0, 0.22); }
+  .reserva.destaque .reserva__btn { background: var(--yellow); color: var(--navy); }
+  .extra__chip { background: #D32F2F; }   /* branco no vermelho: contraste 5:1 (era 3,5) */
 
   /* economia de bateria no Android liga isto sozinho: tira só o MOVIMENTO */
   @media (prefers-reduced-motion: reduce) {
@@ -474,8 +480,9 @@
 
   <div class="heroi">
     <img class="robo" src="/c/robo.webp" alt="" width="132" height="148">
-    <h1>Seu cupom<br><span class="amarelo">tá pronto!</span></h1>
+    <h1>Seu cupom <br><span class="amarelo">tá pronto!</span></h1>
   </div>
+  <div class="volta" id="volta" role="status" aria-live="polite"></div>
   <p class="sub" id="sub">Toque no botão verde: ele <b>copia o cupom</b> e já <b>abre o produto</b>.</p>
 
   <div class="ticket" id="ticket" aria-label="Cupom">
@@ -497,10 +504,6 @@
   <div class="min-nota" id="minNota"></div>
   <div class="nota-meli" id="notaMeli">Não é assinante <b>Meli+</b>? O cupom de cima não vale pra você — <b>use o reserva abaixo 👇</b></div>
 
-  <div class="carrinho" id="carrinho">
-    <span class="carrinho__ico" aria-hidden="true">🛒</span>
-    <span><b>No ML, toque em “Ir para produto” para comprar.</b><span class="carrinho__mais"> Pelo carrinho, o preço e o cupom podem não ser os que conferimos.</span></span>
-  </div>
 
   <div class="reserva" id="reserva">
     <div class="reserva__rot chip chip--res" id="reservaRot">Cupom reserva</div>
@@ -524,17 +527,11 @@
 
   <section class="como" id="como">
     <span class="como__chip">Como usar?</span>
-    <div class="passos">
-      <div class="passo">
-        <span class="n">1</span>
-        <p><b>Toque no botão verde</b><br>o cupom é copiado e o produto abre</p>
-      </div>
-      <span class="seta" aria-hidden="true">›</span>
-      <div class="passo">
-        <span class="n">2</span>
-        <p id="passo2"><b>No pagamento</b><br>toque em “Inserir código” e cole</p>
-      </div>
-    </div>
+    <ol class="passos3">
+      <li id="pAbrir"><span><b>Toque no botão verde</b>: o cupom é copiado e o produto abre</span></li>
+      <li id="carrinho"><span><b>No ML, toque em “Ir para produto” para comprar.</b><span class="carrinho__mais"> Pelo carrinho, o preço e o cupom podem não ser os que conferimos.</span></span></li>
+      <li><span id="passo2"><b>No pagamento</b>, toque em “Inserir código” e cole</span></li>
+    </ol>
   </section>
 
   <footer>
@@ -542,7 +539,7 @@
   </footer>
 </main>
 
-<div class="barra" id="barra">
+<div class="barra" id="barra" role="region" aria-label="Copiar o cupom e ir pro produto">
   <div class="barra__dentro">
     <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
     <div class="dica" id="dica" aria-hidden="true">
@@ -784,7 +781,7 @@ function lerLink(qs) {
   var outros = minimos.splice(0, 4);
   function reais(cent) {
     var v = Math.round(cent), i = Math.floor(v / 100), d = v % 100;
-    return 'R$ ' + String(i).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (d ? ',' + (d < 10 ? '0' : '') + d : '');
+    return 'R$\u00a0' + String(i).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (d ? ',' + (d < 10 ? '0' : '') + d : '');
   }
   // Cupom de MEIO DE PAGAMENTO (26/10, pedido do dono): vem na mesma lista das
   // mínimas, com o meio (`g`). Só vale pagando daquele jeito, e a página diz.
@@ -852,17 +849,13 @@ function lerLink(qs) {
     document.getElementById('plus').style.display = 'block';
     // com 2 cupons o passo 2 fala dos 2 (21/10) — um 3º passo deixaria o
     // "Como usar" mais alto, e ele sai antes quando não cabe
-    document.getElementById('passo2').innerHTML = '<b>No pagamento</b><br>cole os 2 em “Inserir código”';
+    document.getElementById('passo2').innerHTML = '<b>No pagamento</b>, cole os 2 em “Inserir código”';
   }
   // SIGA A LOJA (11/12): a caixa do combo com o "+", sem código pra copiar.
   if (dados.seguir_loja) {
     document.getElementById('plus2').style.display = 'block';
     document.getElementById('seguirLoja').style.display = 'block';
-    if (!anuncio) {
-      document.getElementById('passo2').innerHTML = dados.cupom2
-        ? '<b>Siga a loja</b> e no pagamento<br>cole os 2 em “Inserir código”'
-        : '<b>Siga a loja</b><br>e no pagamento cole o cupom';
-    }
+    /* 14/12: a instrução fica na própria caixa "Siga a loja" (não some no aperto) */
   }
   if (dados.reserva) {
     document.getElementById('reserva').style.display = 'block';
@@ -875,7 +868,10 @@ function lerLink(qs) {
     document.getElementById('btnTxt').textContent = 'Ir pro produto';
     document.getElementById('btnSub').textContent = 'o cupom do anúncio está lá';
     document.getElementById('barraNota').textContent = 'Sem código pra colar: se o ML pedir, toque em Ativar';
-    document.getElementById('como').style.display = 'none';
+    document.getElementById('pAbrir').innerHTML = '<span><b>Toque no botão verde</b>: o produto abre</span>';
+    document.getElementById('passo2').innerHTML = '<b>O desconto já está no produto</b>, sem código pra colar';
+    var svgBtn = document.querySelector && document.querySelector('#btn svg');
+    if (svgBtn) svgBtn.style.display = 'none';   // não copia nada: sem o ícone de copiar
     if (dados.reserva && !minRes) {
       document.getElementById('reservaPe').innerHTML = 'se o do anúncio <b>não aplicar</b>';
     }
@@ -1051,7 +1047,8 @@ function lerLink(qs) {
     } catch (e) { return false; }
   }
 
-  function ir() { location.href = destino; }
+  var qualFoi = 'principal', saiu = false;
+  function ir() { marcarFoi(qualFoi); saiu = true; location.href = destino; }
 
   // Um toque no 2º cupom copia ele (não abre nada).
   if (dados.cupom2) {
@@ -1081,6 +1078,7 @@ function lerLink(qs) {
     var btnR = document.getElementById('btnReserva' + suf);
     var falhouR = false;
     btnR.addEventListener('click', function () {
+      qualFoi = 'reserva' + suf;
       revelar();
       document.getElementById('dica').style.display = 'none';
       if (falhouR) { ga(minR ? evExtra(minR, 'foi_sem_copiar') : 'cupom_reserva_foi_sem_copiar', codigo); ir(); return; }
@@ -1124,6 +1122,7 @@ function lerLink(qs) {
     b.style.display = 'flex';
     var falhouO = false;
     b.addEventListener('click', function () {
+      qualFoi = 'outro';
       revelar();
       document.getElementById('dica').style.display = 'none';
       if (falhouO) { ga(evExtra(m, 'foi_sem_copiar'), m.cupom); ir(); return; }
@@ -1160,6 +1159,7 @@ function lerLink(qs) {
   var aviso = document.getElementById('aviso');
   var falhou = false;
   btn.addEventListener('click', function () {
+    qualFoi = 'principal';
     revelar();
     document.getElementById('dica').style.display = 'none';
     // Cupom do ANÚNCIO (29/10): sem código pra copiar — o botão só abre o produto.
@@ -1200,6 +1200,58 @@ function lerLink(qs) {
       }
     } catch (e) { naoDeu(); }
   });
+
+  // VOLTA DO ML (14/12, pedido do dono). Ao tocar num botão, a página anota (só
+  // nesta aba, 3 h) qual cupom a pessoa levou. Quando ela VOLTA (botão voltar,
+  // ou volta pro navegador depois do app do ML), mostra os códigos abertos e o
+  // verde vira "Copiar de novo e ir". Se levou o PRINCIPAL e há reserva de
+  // verdade, aparece só o aviso do reserva — sem supor o motivo: pode ter
+  // esgotado, não aplicado ou já ter sido usado. Reabrir o link ou recarregar =
+  // página normal. Conta `cupom_voltou`.
+  function chaveFoi() { return 'c_foi:' + (dados.meli || dados.item) + ':' + (dados.marca || ''); }
+  function marcarFoi(q) {
+    try { sessionStorage.setItem(chaveFoi(), JSON.stringify({ t: Date.now(), q: q })); } catch (e) { /* sem memória */ }
+  }
+  function lerFoi() {
+    try {
+      var x = JSON.parse(sessionStorage.getItem(chaveFoi()) || 'null');
+      return x && Date.now() - x.t < 3 * 3600e3 ? x : null;
+    } catch (e) { return null; }
+  }
+  var voltaLigada = false;
+  function modoVolta(x) {
+    if (voltaLigada || !x) return;
+    voltaLigada = true;
+    revelar();
+    // só o RESERVA de verdade é apontado; cupom de compra mínima não é plano B
+    if (x.q === 'principal' && dados.reserva && !minRes) {
+      var v = document.getElementById('volta');
+      v.innerHTML = 'Se o ' + (anuncio ? 'cupom do anúncio' : 'cupom principal') +
+        ' <b>esgotou</b>, <b>não aplicou</b> ou <b>você já usou</b>, use o <b>cupom reserva</b> 👇';
+      v.style.display = 'block';
+      document.body.classList.add('volta-on');
+      document.getElementById('reserva').classList.add('destaque');
+    }
+    btn.classList.remove('ok');
+    btnTxt.textContent = anuncio ? 'Ir pro produto' : 'Copiar de novo e ir';
+    btnSub.textContent = anuncio ? 'o cupom do anúncio está lá' : (dados.reserva ? 'cupom principal' : 'e ir pro produto');
+    ga('cupom_voltou');
+    caber();
+  }
+  function veioDeVolta() {
+    try {
+      var n = performance.getEntriesByType('navigation')[0];
+      if (n) return n.type === 'back_forward';
+      return !!(performance.navigation && performance.navigation.type === 2);
+    } catch (e) { return false; }
+  }
+  if (veioDeVolta()) modoVolta(lerFoi());
+  try {
+    window.addEventListener('pageshow', function (e) { if (e.persisted) modoVolta(lerFoi()); });
+    document.addEventListener('visibilitychange', function () {
+      if (saiu && document.visibilityState === 'visible') modoVolta(lerFoi());
+    });
+  } catch (e) { /* cortesia */ }
 })();
 </script>
 </body>
