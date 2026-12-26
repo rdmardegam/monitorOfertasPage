@@ -850,9 +850,23 @@ function lerLink(qs) {
   // Link direto (sem comissão): não passa pela vitrine do nosso perfil, então
   // não existe o botão "Ir para produto" que o aviso do carrinho manda tocar.
   if (dados.item) document.getElementById('carrinho').style.display = 'none';
-  var MASCARA = '•••••';   // "•••••", igual `_MASCARA_CUPOM`
+  // Código escondido: `MEL•••••`. Com outro do mesmo começo na página, mostra
+  // também UMA letra que diferencia: `MEL••V•••` e `MEL••F•••`.
+  function mascaraCod(cod, outros) {
+    function par(x) { return String(x || '').toUpperCase().replace(/0/g, 'O').replace(/1/g, 'I'); }
+    var c = String(cod || ''), ini = c.slice(0, 3), eu = par(c), j;
+    var irmaos = (outros || []).map(par).filter(function (o) { return o && o !== eu && o.slice(0, 3) === eu.slice(0, 3); });
+    function so(o) { return o.indexOf(eu.charAt(j), 3) < 0; }
+    function aqui(o) { return o.charAt(j) !== eu.charAt(j); }
+    if (irmaos.length && c.length >= 8) {
+      for (j = 3; j < c.length; j++) if (irmaos.every(so)) return ini + '••' + c.charAt(j) + '•••';
+      for (j = 3; j < c.length; j++) if (irmaos.every(aqui)) return ini + '••' + c.charAt(j) + '•••';
+    }
+    return ini + '•••••';
+  }
+  var escondidos = [dados.cupom, dados.reserva, dados.reserva2].concat(outros.map(function (m) { return m.cupom; }));
   var revelado = !dados.oculto;
-  function mostrar(c) { return revelado ? c : c.slice(0, 3) + MASCARA; }
+  function mostrar(c) { return revelado ? c : mascaraCod(c, escondidos); }
   function descAnuncio() {
     return anuncio.pct ? anuncio.pct + '% OFF' : (anuncio.valor ? reais(anuncio.valor) + ' OFF' : 'Desconto');
   }
