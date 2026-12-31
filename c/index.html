@@ -414,6 +414,10 @@
   /* SIGA A LOJA (11/12, pedido do dono): o preço conta com o desconto que a
      loja dá a quem a segue. Visual do combo ("+" na emenda), sem código. */
   .extra--loja { cursor: default; }
+  /* desconto AUTOMÁTICO da loja (30/12, pedido do dono; o link traz a marca `j`):
+     uma linha discreta dentro do cupom, só pra a conta do preço fechar. */
+  .loja-auto { display: none; margin-top: 3px; font-size: 12.5px; line-height: 1.3; color: #9FB0C3; }
+  .loja-auto__ic { margin-right: 5px; }
   .loja__txt {
     display: block; margin: 4px 0 2px;
     font: 800 clamp(20px, 6.4vw, 28px)/1.1 'Baloo 2', system-ui, sans-serif; letter-spacing: .05em;
@@ -512,6 +516,7 @@
     <span class="codigo" id="codigo">…</span>
     <div class="ticket__cond" id="ticketCond"></div>
     <div class="ticket__pe" id="ticketPe">pra colar no pagamento</div>
+    <div class="loja-auto" id="lojaAuto"><span class="loja-auto__ic" aria-hidden="true">🏪</span><span id="lojaAutoTxt">+ desconto da loja, já no preço</span></div>
     <div class="meli" id="meliSelo">⭐ Só assinante Meli+</div>
     <div class="resg" id="resgSelo">🎟️ Só quem resgatou ontem</div>
   </div>
@@ -671,6 +676,15 @@ function lerLink(qs) {
   // Link sem o `d` é lido exatamente como antes.
   var saldoDesc = false;
   if (p[0] === 'd') { saldoDesc = true; p.shift(); }
+  // Desconto AUTOMÁTICO da loja (30/12): `-j[p<%>|v<centavos>][m]`, a última das
+  // marcas. Link sem o `j` é lido exatamente como antes.
+  var descLoja = null, mj = /^j(?:([pv])(\d{1,7}))?(m)?$/.exec(p[0] || '');
+  if (mj) {
+    descLoja = {};
+    if (mj[1]) descLoja[mj[1] === 'p' ? 'pct' : 'valor'] = parseInt(mj[2], 10);
+    if (mj[3]) descLoja.meli_mais = true;
+    p.shift();
+  }
   // Principal do ANÚNCIO, sem código e já aplicado no produto (29/10):
   // `-a[-p<%>|-v<R$>]` no lugar dos códigos; as reservas em `-r-<R1>[-r-<R2>]`.
   var anuncio = null;
@@ -731,6 +745,7 @@ function lerLink(qs) {
     if (meliMais) ra.meli_mais = true;
     if (seguirLoja) ra.seguir_loja = true;
     if (saldoDesc) ra.saldo_desc = true;
+    if (descLoja) ra.desc_loja = descLoja;
     if (marca) ra.marca = marca;
     var res = [];
     reservasTxt.forEach(function (x) { var c = cod(x); if (c && res.indexOf(c) < 0) res.push(c); });
@@ -747,6 +762,7 @@ function lerLink(qs) {
     if (oculto) r0.oculto = true;
     if (seguirLoja) r0.seguir_loja = true;
     if (saldoDesc) r0.saldo_desc = true;
+    if (descLoja) r0.desc_loja = descLoja;
     if (marca) r0.marca = marca;
     r0.minimos = mins;
     // Cupom do SALDO na frente (20/11): o de sempre vem como reserva ("Sem
@@ -764,6 +780,7 @@ function lerLink(qs) {
   if (meliMais) r.meli_mais = true;
   if (resgate) r.resgate = true;
   if (saldoDesc) r.saldo_desc = true;
+  if (descLoja) r.desc_loja = descLoja;
   if (seguirLoja) r.seguir_loja = true;
   if (marca) r.marca = marca;
   if (p.length === 2) {
@@ -1007,6 +1024,13 @@ function lerLink(qs) {
   // Preço com SALDO do Mercado Pago (15/12, pedido do dono): o preço da mensagem
   // é pagando com saldo; a página avisa, sem preço. Vale em todo formato de link.
   if (dados.saldo_desc) document.getElementById('notaSaldo').style.display = 'block';
+  // Desconto AUTOMÁTICO da loja (30/12, pedido do dono): já está no preço da
+  // mensagem, não há nada pra ativar; a linha só diz de onde ele vem.
+  if (dados.desc_loja) {
+    var dl = dados.desc_loja, quantoLoja = dl.pct ? dl.pct + '%' : (dl.valor ? reais(dl.valor) : 'desconto');
+    document.getElementById('lojaAutoTxt').textContent = '+ ' + quantoLoja + ' da loja' + (dl.meli_mais ? ' (só Meli+)' : '') + ', já no preço';
+    document.getElementById('lojaAuto').style.display = 'block';
+  }
   // Mais de 1 cupom (combo ou reserva): o botão diz QUAL copia (08/10).
   if ((dados.cupom2 || dados.reserva) && !minPrinc && !anuncio) {
     var tRot = document.getElementById('ticketRot');
